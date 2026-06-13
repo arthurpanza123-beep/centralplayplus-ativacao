@@ -2,6 +2,7 @@ import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google'
 import './globals.css'
+import { TopNav } from '@/components/top-nav'
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
 const jetbrainsMono = JetBrains_Mono({
@@ -40,6 +41,7 @@ export default function RootLayout({
       className={`${inter.variable} ${jetbrainsMono.variable} ${plusJakartaSans.variable} bg-background`}
     >
       <body className="font-sans antialiased">
+        <TopNav />
         {children}
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>

@@ -1,45 +1,83 @@
 "use client"
 
 import type React from "react"
-import { useState } from "react"
-import Image from "next/image"
+import { useRef, useState } from "react"
+import Link from "next/link"
 import {
+  ArrowRight,
   CheckCircle2,
   Loader2,
-  MonitorSmartphone,
   ShieldCheck,
+  Sparkles,
   Tv,
   Zap,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
+const CODE_LENGTH = 6
+
 const benefits = [
   { icon: Zap, label: "Ativação instantânea" },
-  { icon: Tv, label: "Compatível com Smart TV, TV Box e celular" },
-  { icon: ShieldCheck, label: "Conexão segura e estável" },
+  { icon: Tv, label: "Smart TV, TV Box e celular" },
+  { icon: ShieldCheck, label: "Conexão segura" },
 ]
 
 type Status = "idle" | "loading" | "success" | "error"
 
 export function ActivateDeviceView() {
-  const [code, setCode] = useState("")
+  const [digits, setDigits] = useState<string[]>(Array(CODE_LENGTH).fill(""))
   const [nickname, setNickname] = useState("")
   const [status, setStatus] = useState<Status>("idle")
   const [message, setMessage] = useState("")
+  const inputsRef = useRef<Array<HTMLInputElement | null>>([])
 
-  function formatCode(value: string) {
-    // Mantém apenas letras/números, maiúsculo, máximo 8 caracteres
-    return value
-      .toUpperCase()
-      .replace(/[^A-Z0-9]/g, "")
-      .slice(0, 8)
+  const code = digits.join("")
+
+  function sanitize(value: string) {
+    return value.toUpperCase().replace(/[^A-Z0-9]/g, "")
+  }
+
+  function handleChange(index: number, value: string) {
+    if (status === "error") setStatus("idle")
+    const clean = sanitize(value)
+    if (!clean) {
+      setDigits((prev) => {
+        const next = [...prev]
+        next[index] = ""
+        return next
+      })
+      return
+    }
+    setDigits((prev) => {
+      const next = [...prev]
+      // Permite colar várias letras de uma vez
+      const chars = clean.split("")
+      let cursor = index
+      for (const ch of chars) {
+        if (cursor >= CODE_LENGTH) break
+        next[cursor] = ch
+        cursor++
+      }
+      const focusIndex = Math.min(cursor, CODE_LENGTH - 1)
+      requestAnimationFrame(() => inputsRef.current[focusIndex]?.focus())
+      return next
+    })
+  }
+
+  function handleKeyDown(index: number, e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === "Backspace" && !digits[index] && index > 0) {
+      inputsRef.current[index - 1]?.focus()
+    }
+    if (e.key === "ArrowLeft" && index > 0) inputsRef.current[index - 1]?.focus()
+    if (e.key === "ArrowRight" && index < CODE_LENGTH - 1)
+      inputsRef.current[index + 1]?.focus()
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (code.length < 6) {
+    if (code.length < CODE_LENGTH) {
       setStatus("error")
-      setMessage("Informe um código de ativação válido (mín. 6 caracteres).")
+      setMessage("Preencha os 6 caracteres do código de ativação.")
       return
     }
 
@@ -48,7 +86,6 @@ export function ActivateDeviceView() {
 
     try {
       // TODO: integrar com sua API de ativação.
-      // Exemplo:
       // const res = await fetch("/api/activate", {
       //   method: "POST",
       //   headers: { "Content-Type": "application/json" },
@@ -58,7 +95,6 @@ export function ActivateDeviceView() {
       await new Promise((r) => setTimeout(r, 1200))
 
       setStatus("success")
-      setMessage("")
     } catch {
       setStatus("error")
       setMessage("Não foi possível ativar. Verifique o código e tente novamente.")
@@ -66,114 +102,90 @@ export function ActivateDeviceView() {
   }
 
   function reset() {
-    setCode("")
+    setDigits(Array(CODE_LENGTH).fill(""))
     setNickname("")
     setStatus("idle")
     setMessage("")
+    requestAnimationFrame(() => inputsRef.current[0]?.focus())
   }
 
   return (
-    <main className="flex min-h-svh flex-col lg:flex-row">
-      {/* Painel da marca */}
-      <section className="brand-glow relative flex flex-1 flex-col items-center justify-center gap-8 overflow-hidden border-b border-border px-6 py-14 lg:border-b-0 lg:border-r lg:py-16">
-        <div className="relative h-44 w-44 animate-float-soft sm:h-56 sm:w-56 lg:h-64 lg:w-64">
-          <Image
-            src="/central-play-plus-logo.png"
-            alt="Logo da Central Play Plus"
-            fill
-            priority
-            className="object-contain drop-shadow-[0_12px_40px_rgba(47,123,255,0.35)]"
-          />
-        </div>
+    <main className="brand-glow relative flex min-h-[calc(100svh-4rem)] items-center justify-center overflow-hidden px-5 py-12">
+      <div className="relative w-full max-w-md">
+        {/* Card premium */}
+        <div className="overflow-hidden rounded-3xl border border-border/80 bg-card/80 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.7)] backdrop-blur-xl">
+          {/* Topo com brilho */}
+          <div className="relative border-b border-border/60 px-8 pb-7 pt-9 text-center">
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/60 to-transparent" />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-accent-foreground">
+              <Sparkles className="size-3.5" aria-hidden="true" />
+              Premium
+            </span>
+            <h1 className="mt-4 text-2xl font-bold tracking-tight text-foreground">
+              {status === "success" ? "Tudo pronto!" : "Ativar dispositivo"}
+            </h1>
+            <p className="mx-auto mt-2 max-w-xs text-pretty text-sm leading-relaxed text-muted-foreground">
+              {status === "success"
+                ? "Seu acesso foi liberado com sucesso."
+                : "Digite o código exibido no aplicativo da sua TV."}
+            </p>
+          </div>
 
-        <div className="max-w-sm text-center">
-          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            Central Play Plus
-          </h1>
-          <p className="mt-2 text-pretty text-sm leading-relaxed text-muted-foreground">
-            Ative o seu aplicativo em segundos e comece a assistir agora mesmo.
-          </p>
-        </div>
-
-        <ul className="flex flex-col gap-3">
-          {benefits.map(({ icon: Icon, label }) => (
-            <li
-              key={label}
-              className="flex items-center gap-3 text-sm text-secondary-foreground"
-            >
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-foreground">
-                <Icon className="size-4" aria-hidden="true" />
-              </span>
-              {label}
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {/* Painel do formulário */}
-      <section className="flex flex-1 items-center justify-center px-6 py-14 lg:py-16">
-        <div className="w-full max-w-sm">
-          {status === "success" ? (
-            <div className="flex flex-col items-center text-center">
-              <span className="flex size-16 items-center justify-center rounded-full bg-success/15 text-success">
-                <CheckCircle2 className="size-9" aria-hidden="true" />
-              </span>
-              <h2 className="mt-6 text-2xl font-bold tracking-tight text-foreground">
-                Dispositivo ativado!
-              </h2>
-              <p className="mt-2 text-pretty text-sm leading-relaxed text-muted-foreground">
-                {nickname ? `"${nickname}" foi ativado` : "Seu dispositivo foi ativado"} com
-                sucesso. Abra o aplicativo na sua TV para começar a assistir.
-              </p>
-              <div className="mt-6 w-full rounded-xl border border-border bg-secondary/40 px-4 py-3 text-left">
-                <p className="text-xs text-muted-foreground">Código ativado</p>
-                <p className="mt-0.5 font-mono text-lg font-semibold tracking-widest text-foreground">
-                  {code}
-                </p>
-              </div>
-              <Button
-                type="button"
-                onClick={reset}
-                className="mt-6 h-11 w-full text-sm font-semibold"
-              >
-                Ativar outro dispositivo
-              </Button>
-            </div>
-          ) : (
-            <>
+          <div className="px-8 py-8">
+            {status === "success" ? (
               <div className="flex flex-col items-center text-center">
-                <span className="flex size-12 items-center justify-center rounded-xl bg-accent text-accent-foreground">
-                  <MonitorSmartphone className="size-6" aria-hidden="true" />
+                <span className="flex size-16 items-center justify-center rounded-2xl bg-success/15 text-success ring-1 ring-success/30">
+                  <CheckCircle2 className="size-9" aria-hidden="true" />
                 </span>
-                <h2 className="mt-4 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                  Ativar dispositivo
-                </h2>
-                <p className="mt-2 text-pretty text-sm leading-relaxed text-muted-foreground">
-                  Digite o código exibido no aplicativo da sua TV para liberar o acesso.
-                </p>
+                <div className="mt-6 w-full rounded-2xl border border-border/70 bg-secondary/40 px-4 py-3.5 text-left">
+                  <p className="text-xs text-muted-foreground">Código ativado</p>
+                  <p className="mt-0.5 font-mono text-xl font-semibold tracking-[0.25em] text-foreground">
+                    {code}
+                  </p>
+                  {nickname && (
+                    <p className="mt-1 text-sm text-secondary-foreground">{nickname}</p>
+                  )}
+                </div>
+                <Button
+                  type="button"
+                  onClick={reset}
+                  className="mt-6 h-12 w-full text-sm font-semibold"
+                >
+                  Ativar outro dispositivo
+                </Button>
+                <Link
+                  href="/dispositivos"
+                  className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-accent-foreground transition-colors hover:text-primary"
+                >
+                  Ver meus dispositivos
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </Link>
               </div>
-
-              <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-5">
-                <div className="flex flex-col gap-2">
-                  <label
-                    htmlFor="code"
-                    className="text-sm font-medium text-foreground"
-                  >
+            ) : (
+              <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+                <div className="flex flex-col gap-3">
+                  <label className="text-sm font-medium text-foreground">
                     Código de ativação
                   </label>
-                  <input
-                    id="code"
-                    inputMode="text"
-                    autoComplete="off"
-                    autoFocus
-                    value={code}
-                    onChange={(e) => {
-                      setCode(formatCode(e.target.value))
-                      if (status === "error") setStatus("idle")
-                    }}
-                    placeholder="EX: 4KKKKD"
-                    className="h-14 w-full rounded-xl border border-input bg-secondary/40 px-4 text-center font-mono text-2xl font-semibold uppercase tracking-[0.3em] text-foreground outline-none transition-colors placeholder:tracking-normal placeholder:text-muted-foreground/60 focus:border-ring focus:ring-2 focus:ring-ring/30"
-                  />
+                  <div className="flex justify-between gap-2">
+                    {digits.map((digit, i) => (
+                      <input
+                        key={i}
+                        ref={(el) => {
+                          inputsRef.current[i] = el
+                        }}
+                        value={digit}
+                        onChange={(e) => handleChange(i, e.target.value)}
+                        onKeyDown={(e) => handleKeyDown(i, e)}
+                        inputMode="text"
+                        autoComplete="off"
+                        autoFocus={i === 0}
+                        maxLength={CODE_LENGTH}
+                        aria-label={`Caractere ${i + 1} do código`}
+                        className="h-14 w-full rounded-xl border border-input bg-secondary/40 text-center font-mono text-2xl font-semibold uppercase text-foreground outline-none transition-all focus:border-ring focus:bg-secondary/70 focus:ring-2 focus:ring-ring/30"
+                      />
+                    ))}
+                  </div>
                 </div>
 
                 <div className="flex flex-col gap-2">
@@ -190,14 +202,14 @@ export function ActivateDeviceView() {
                     value={nickname}
                     onChange={(e) => setNickname(e.target.value)}
                     placeholder="Ex: TV da sala"
-                    className="h-11 w-full rounded-lg border border-input bg-secondary/40 px-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/30"
+                    className="h-11 w-full rounded-xl border border-input bg-secondary/40 px-3.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/30"
                   />
                 </div>
 
                 {status === "error" && message && (
                   <p
                     role="alert"
-                    className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive-foreground"
+                    className="rounded-xl border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive-foreground"
                   >
                     {message}
                   </p>
@@ -206,7 +218,7 @@ export function ActivateDeviceView() {
                 <Button
                   type="submit"
                   disabled={status === "loading"}
-                  className="h-12 w-full text-sm font-semibold"
+                  className="h-12 w-full text-sm font-semibold shadow-[0_8px_24px_-6px_rgba(47,123,255,0.6)]"
                 >
                   {status === "loading" ? (
                     <>
@@ -214,23 +226,30 @@ export function ActivateDeviceView() {
                       Ativando...
                     </>
                   ) : (
-                    "Ativar dispositivo"
+                    <>
+                      Ativar agora
+                      <ArrowRight className="size-4" aria-hidden="true" />
+                    </>
                   )}
                 </Button>
-
-                <p className="text-center text-xs leading-relaxed text-muted-foreground">
-                  O código aparece na tela inicial do aplicativo instalado na sua TV ou
-                  TV Box.
-                </p>
               </form>
-            </>
-          )}
-
-          <footer className="mt-10 text-center text-xs text-muted-foreground/70">
-            Central Play Plus &copy; 2026 &middot; Todos os direitos reservados
-          </footer>
+            )}
+          </div>
         </div>
-      </section>
+
+        {/* Benefícios */}
+        <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+          {benefits.map(({ icon: Icon, label }) => (
+            <li
+              key={label}
+              className="flex items-center gap-1.5 text-xs text-muted-foreground"
+            >
+              <Icon className="size-3.5 text-accent-foreground" aria-hidden="true" />
+              {label}
+            </li>
+          ))}
+        </ul>
+      </div>
     </main>
   )
 }
