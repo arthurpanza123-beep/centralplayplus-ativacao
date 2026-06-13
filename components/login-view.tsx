@@ -24,7 +24,7 @@ export function LoginView() {
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setLoading(true)
-    setTimeout(() => router.push("/dashboard/devices"), 600)
+    setTimeout(() => router.push("/dashboard"), 600)
   }
 
   return (
