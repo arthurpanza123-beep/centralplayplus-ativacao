@@ -10,8 +10,8 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: 'v0 App',
-  description: 'Created with v0',
+  title: 'Central Play Plus | Painel',
+  description: 'Painel de ativação e gerenciamento de dispositivos Central Play Plus',
   generator: 'v0.app',
   icons: {
     icon: [
@@ -46,8 +46,11 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
-      <body className="font-sans antialiased">
+    <html
+      lang="pt-BR"
+      className={`dark ${geistSans.variable} ${geistMono.variable}`}
+    >
+      <body className="font-sans antialiased bg-background text-foreground">
         {children}
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
