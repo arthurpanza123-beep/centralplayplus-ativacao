@@ -3,6 +3,7 @@
 import Image from "next/image"
 import {
   LayoutDashboard,
+  ShoppingCart,
   MonitorSmartphone,
   Users,
   Palette,
@@ -14,12 +15,18 @@ import {
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 
-const general = [
-  { label: "Dashboard", icon: LayoutDashboard, active: false },
-  { label: "Dispositivos", icon: MonitorSmartphone, active: true },
-  { label: "Subrevendedores", icon: Users, active: false },
-  { label: "Branding", icon: Palette, active: false },
-  { label: "Configurações", icon: Settings, active: false },
+export type DashboardView = "dashboard" | "orders" | "activations"
+
+const general: { label: string; icon: typeof LayoutDashboard; view: DashboardView }[] = [
+  { label: "Dashboard", icon: LayoutDashboard, view: "dashboard" },
+  { label: "Pedidos", icon: ShoppingCart, view: "orders" },
+  { label: "Ativações", icon: MonitorSmartphone, view: "activations" },
+]
+
+const secondary = [
+  { label: "Subrevendedores", icon: Users },
+  { label: "Branding", icon: Palette },
+  { label: "Configurações", icon: Settings },
 ]
 
 const community = [
@@ -29,7 +36,15 @@ const community = [
   { label: "Suporte", icon: LifeBuoy },
 ]
 
-export function Sidebar({ open }: { open: boolean }) {
+export function Sidebar({
+  open,
+  activeView,
+  onNavigate,
+}: {
+  open: boolean
+  activeView: DashboardView
+  onNavigate: (view: DashboardView) => void
+}) {
   return (
     <aside
       className={cn(
@@ -63,21 +78,36 @@ export function Sidebar({ open }: { open: boolean }) {
             Geral
           </p>
           <ul className="flex flex-col gap-1">
-            {general.map((item) => (
+            {general.map((item) => {
+              const active = activeView === item.view
+              return (
+                <li key={item.label}>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate(item.view)}
+                    className={cn(
+                      "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors",
+                      active
+                        ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground"
+                        : "text-muted-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-foreground",
+                    )}
+                    aria-current={active ? "page" : undefined}
+                  >
+                    <item.icon className="size-4 shrink-0" />
+                    {item.label}
+                  </button>
+                </li>
+              )
+            })}
+            {secondary.map((item) => (
               <li key={item.label}>
-                <a
-                  href="#"
-                  className={cn(
-                    "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
-                    item.active
-                      ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground"
-                      : "text-muted-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-foreground",
-                  )}
-                  aria-current={item.active ? "page" : undefined}
+                <button
+                  type="button"
+                  className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm text-muted-foreground transition-colors hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
                 >
                   <item.icon className="size-4 shrink-0" />
                   {item.label}
-                </a>
+                </button>
               </li>
             ))}
           </ul>

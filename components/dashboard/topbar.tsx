@@ -2,7 +2,13 @@
 
 import { ChevronDown, Moon, PanelLeft } from "lucide-react"
 
-export function Topbar({ onToggleSidebar }: { onToggleSidebar: () => void }) {
+export function Topbar({
+  title,
+  onToggleSidebar,
+}: {
+  title: string
+  onToggleSidebar: () => void
+}) {
   return (
     <header className="flex h-16 items-center justify-between gap-4 border-b border-border bg-background px-4 sm:px-6">
       <div className="flex items-center gap-3">
@@ -14,7 +20,7 @@ export function Topbar({ onToggleSidebar }: { onToggleSidebar: () => void }) {
           <PanelLeft className="size-5" />
         </button>
         <button className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-secondary">
-          Uso por dispositivo
+          {title}
           <ChevronDown className="size-4 text-muted-foreground" />
         </button>
       </div>
