@@ -7,7 +7,7 @@ import {
   CheckCircle2,
   Clock,
   Copy,
-  ListPlus,
+  Globe,
   MonitorSmartphone,
   MoreHorizontal,
   Pencil,
@@ -15,6 +15,7 @@ import {
   Power,
   RefreshCw,
   Search,
+  Server,
   Tv,
   XCircle,
 } from "lucide-react"
@@ -23,8 +24,8 @@ import { ActionMenu, ActionMenuItem } from "@/components/ui/action-menu"
 import { Modal } from "@/components/ui/modal"
 import { cn } from "@/lib/utils"
 import {
-  availablePlaylists,
   devices as seedDevices,
+  serverHost,
   statusLabels,
   type Device,
   type DeviceStatus,
@@ -85,8 +86,10 @@ export function DevicesView() {
   // Estado dos modais
   const [renameTarget, setRenameTarget] = useState<Device | null>(null)
   const [renameValue, setRenameValue] = useState("")
-  const [playlistTarget, setPlaylistTarget] = useState<Device | null>(null)
-  const [playlistValue, setPlaylistValue] = useState("")
+  const [xtreamTarget, setXtreamTarget] = useState<Device | null>(null)
+  const [xtreamServer, setXtreamServer] = useState("")
+  const [xtreamUser, setXtreamUser] = useState("")
+  const [xtreamPass, setXtreamPass] = useState("")
 
   const stats = useMemo(
     () => ({
@@ -107,7 +110,8 @@ export function DevicesView() {
         d.nickname.toLowerCase().includes(q) ||
         d.code.toLowerCase().includes(q) ||
         d.os.toLowerCase().includes(q) ||
-        d.playlist.toLowerCase().includes(q)
+        d.xtream.server.toLowerCase().includes(q) ||
+        d.xtream.username.toLowerCase().includes(q)
       return matchesFilter && matchesQuery
     })
   }, [devices, query, filter])
@@ -152,19 +156,24 @@ export function DevicesView() {
     setRenameTarget(null)
   }
 
-  function openPlaylist(device: Device) {
-    setPlaylistTarget(device)
-    setPlaylistValue(device.playlist)
+  function openXtream(device: Device) {
+    setXtreamTarget(device)
+    setXtreamServer(device.xtream.server)
+    setXtreamUser(device.xtream.username)
+    setXtreamPass("")
   }
 
-  function confirmPlaylist() {
-    if (!playlistTarget) return
+  function confirmXtream() {
+    if (!xtreamTarget) return
+    const server = xtreamServer.trim()
+    const username = xtreamUser.trim()
+    if (!server || !username) return
     setDevices((prev) =>
       prev.map((d) =>
-        d.id === playlistTarget.id ? { ...d, playlist: playlistValue } : d,
+        d.id === xtreamTarget.id ? { ...d, xtream: { server, username } } : d,
       ),
     )
-    setPlaylistTarget(null)
+    setXtreamTarget(null)
   }
 
   return (
@@ -176,7 +185,7 @@ export function DevicesView() {
             Meus dispositivos
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Gerencie ativações, listas e renovações em um só lugar.
+            Gerencie ativações, conexões Xtream e renovações em um só lugar.
           </p>
         </div>
         <Link
@@ -227,7 +236,7 @@ export function DevicesView() {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Buscar dispositivo, código ou lista"
+            placeholder="Buscar dispositivo, código ou servidor"
             className="h-11 w-full rounded-xl border border-input bg-secondary/40 pl-10 pr-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/30"
           />
         </div>
@@ -300,9 +309,9 @@ export function DevicesView() {
                   <span className="text-border">•</span>
                   <span>{device.os}</span>
                   <span className="text-border">•</span>
-                  <span className="inline-flex items-center gap-1">
-                    <ListPlus className="size-3" />
-                    {device.playlist}
+                  <span className="inline-flex items-center gap-1" title={device.xtream.server}>
+                    <Server className="size-3" />
+                    {serverHost(device.xtream.server)}
                   </span>
                 </div>
               </div>
@@ -322,10 +331,10 @@ export function DevicesView() {
                   Copiar chave
                 </ActionMenuItem>
                 <ActionMenuItem
-                  icon={<ListPlus className="size-4" />}
-                  onClick={() => openPlaylist(device)}
+                  icon={<Server className="size-4" />}
+                  onClick={() => openXtream(device)}
                 >
-                  Conectar nova lista
+                  Conectar Xtream
                 </ActionMenuItem>
                 <ActionMenuItem
                   icon={<Pencil className="size-4" />}
@@ -400,55 +409,77 @@ export function DevicesView() {
         </div>
       </Modal>
 
-      {/* Modal: conectar nova lista */}
+      {/* Modal: conectar Xtream */}
       <Modal
-        open={playlistTarget !== null}
-        onClose={() => setPlaylistTarget(null)}
-        title="Conectar nova lista"
+        open={xtreamTarget !== null}
+        onClose={() => setXtreamTarget(null)}
+        title="Conectar Xtream"
         description={
-          playlistTarget
-            ? `Selecione a lista que será carregada em ${playlistTarget.nickname}.`
+          xtreamTarget
+            ? `Insira os dados de login Xtream para ${xtreamTarget.nickname}.`
             : undefined
         }
       >
-        <div className="space-y-2">
-          {availablePlaylists.map((pl) => {
-            const selected = playlistValue === pl
-            return (
-              <button
-                key={pl}
-                type="button"
-                onClick={() => setPlaylistValue(pl)}
-                className={cn(
-                  "flex w-full items-center justify-between rounded-xl border px-4 py-3 text-left text-sm transition-colors",
-                  selected
-                    ? "border-primary bg-primary/10 text-foreground"
-                    : "border-border/70 bg-secondary/30 text-muted-foreground hover:text-foreground",
-                )}
-              >
-                <span className="inline-flex items-center gap-2 font-medium">
-                  <ListPlus className="size-4" />
-                  {pl}
-                </span>
-                {selected && <Check className="size-4 text-primary" />}
-              </button>
-            )
-          })}
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1.5">
+            <label className="text-sm font-medium text-foreground" htmlFor="xtream-server">
+              Servidor (DNS / URL)
+            </label>
+            <div className="relative">
+              <Globe className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <input
+                id="xtream-server"
+                type="text"
+                value={xtreamServer}
+                onChange={(e) => setXtreamServer(e.target.value)}
+                placeholder="http://servidor.com:8080"
+                autoFocus
+                className="h-11 w-full rounded-xl border border-input bg-secondary/40 pl-10 pr-3 font-mono text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/30"
+              />
+            </div>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label className="text-sm font-medium text-foreground" htmlFor="xtream-user">
+              Usuário
+            </label>
+            <input
+              id="xtream-user"
+              type="text"
+              value={xtreamUser}
+              onChange={(e) => setXtreamUser(e.target.value)}
+              placeholder="usuario"
+              className="h-11 w-full rounded-xl border border-input bg-secondary/40 px-3.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/30"
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label className="text-sm font-medium text-foreground" htmlFor="xtream-pass">
+              Senha
+            </label>
+            <input
+              id="xtream-pass"
+              type="password"
+              value={xtreamPass}
+              onChange={(e) => setXtreamPass(e.target.value)}
+              placeholder="••••••••"
+              className="h-11 w-full rounded-xl border border-input bg-secondary/40 px-3.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/30"
+            />
+          </div>
         </div>
         <div className="mt-5 flex justify-end gap-2">
           <button
             type="button"
-            onClick={() => setPlaylistTarget(null)}
+            onClick={() => setXtreamTarget(null)}
             className="h-10 rounded-xl px-4 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
           >
             Cancelar
           </button>
           <button
             type="button"
-            onClick={confirmPlaylist}
-            className={cn(buttonVariants(), "h-10 px-4 text-sm font-semibold")}
+            onClick={confirmXtream}
+            className={cn(buttonVariants(), "h-10 gap-2 px-4 text-sm font-semibold")}
           >
-            Conectar lista
+            <Server className="size-4" />
+            Conectar
           </button>
         </div>
       </Modal>
