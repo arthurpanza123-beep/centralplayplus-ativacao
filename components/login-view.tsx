@@ -33,8 +33,8 @@ export function LoginView() {
       <section className="relative flex flex-1 flex-col items-center justify-center gap-8 overflow-hidden border-b border-border px-6 py-16 lg:border-b-0 lg:border-r">
         <div className="relative h-56 w-56 sm:h-72 sm:w-72">
           <Image
-            src="/brand-emblem.png"
-            alt="Emblema da Central Play Plus"
+            src="/central-play-plus-logo.png"
+            alt="Logo da Central Play Plus"
             fill
             priority
             className="object-contain"

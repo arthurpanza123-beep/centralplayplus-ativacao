@@ -39,12 +39,12 @@ export function Sidebar({ open }: { open: boolean }) {
     >
       <div className="flex h-full flex-col">
         <div className="flex items-center gap-3 px-5 py-5">
-          <div className="relative size-9 overflow-hidden rounded-lg">
+          <div className="relative size-9 shrink-0">
             <Image
-              src="/brand-icon.png"
+              src="/central-play-plus-logo.png"
               alt="Logo Central Play Plus"
               fill
-              className="object-cover"
+              className="object-contain"
             />
           </div>
           <span className="text-sm font-semibold tracking-tight text-sidebar-foreground">
