@@ -1,5 +1,5 @@
-import { LoginView } from "@/components/login-view"
+import { ActivateDeviceView } from "@/components/activate-device-view"
 
 export default function Page() {
-  return <LoginView />
+  return <ActivateDeviceView />
 }

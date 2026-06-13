@@ -2,7 +2,6 @@ import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google'
 import './globals.css'
-import { ToastProvider } from '@/components/ui/toast'
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
 const jetbrainsMono = JetBrains_Mono({
@@ -16,30 +15,16 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 })
 
 export const metadata: Metadata = {
-  title: 'Central Play Plus | Painel',
-  description: 'Painel de ativação e gerenciamento de dispositivos Central Play Plus',
+  title: 'Central Play Plus | Ativar Dispositivo',
+  description: 'Ative seu dispositivo na Central Play Plus de forma rápida e simples',
   generator: 'v0.app',
   icons: {
-    icon: [
-      {
-        url: '/icon-light-32x32.png',
-        media: '(prefers-color-scheme: light)',
-      },
-      {
-        url: '/icon-dark-32x32.png',
-        media: '(prefers-color-scheme: dark)',
-      },
-      {
-        url: '/icon.svg',
-        type: 'image/svg+xml',
-      },
-    ],
-    apple: '/apple-icon.png',
+    icon: '/central-play-plus-logo.png',
   },
 }
 
 export const viewport: Viewport = {
-  themeColor: '#0c0e14',
+  themeColor: '#0a0c12',
   width: 'device-width',
   initialScale: 1,
 }
@@ -55,7 +40,7 @@ export default function RootLayout({
       className={`${inter.variable} ${jetbrainsMono.variable} ${plusJakartaSans.variable} bg-background`}
     >
       <body className="font-sans antialiased">
-        <ToastProvider>{children}</ToastProvider>
+        {children}
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>
