@@ -14,7 +14,7 @@ import {
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
-const CODE_LENGTH = 6
+const CODE_LENGTH = 4
 
 const benefits = [
   { icon: Zap, label: "Ativação instantânea" },
@@ -77,7 +77,7 @@ export function ActivateDeviceView() {
     e.preventDefault()
     if (code.length < CODE_LENGTH) {
       setStatus("error")
-      setMessage("Preencha os 6 caracteres do código de ativação.")
+      setMessage("Preencha os 4 caracteres do código de ativação.")
       return
     }
 
