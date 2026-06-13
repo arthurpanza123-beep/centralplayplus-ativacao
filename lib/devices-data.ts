@@ -1,4 +1,4 @@
-export type DeviceStatus = "active" | "expiring" | "expired"
+export type DeviceStatus = "active" | "expiring" | "expired" | "disabled"
 
 export type Device = {
   id: string
@@ -7,6 +7,7 @@ export type Device = {
   os: string
   app: string
   status: DeviceStatus
+  playlist: string
   activatedAt: string
   expiresAt: string
   lastSeen: string
@@ -20,6 +21,7 @@ export const devices: Device[] = [
     os: "Tizen",
     app: "Xcloudtv",
     status: "active",
+    playlist: "Lista Premium HD",
     activatedAt: "12/01/2026",
     expiresAt: "12/01/2027",
     lastSeen: "Agora mesmo",
@@ -31,6 +33,7 @@ export const devices: Device[] = [
     os: "Android TV",
     app: "Xcloudtv",
     status: "active",
+    playlist: "Lista Premium HD",
     activatedAt: "03/02/2026",
     expiresAt: "03/02/2027",
     lastSeen: "Há 5 min",
@@ -42,6 +45,7 @@ export const devices: Device[] = [
     os: "Android TV",
     app: "Xcloudtv",
     status: "expiring",
+    playlist: "Lista Esportes 4K",
     activatedAt: "20/06/2025",
     expiresAt: "20/06/2026",
     lastSeen: "Há 2 h",
@@ -53,6 +57,7 @@ export const devices: Device[] = [
     os: "Tizen",
     app: "Xcloudpro",
     status: "active",
+    playlist: "Lista Filmes & Séries",
     activatedAt: "15/03/2026",
     expiresAt: "15/03/2027",
     lastSeen: "Há 1 dia",
@@ -64,6 +69,7 @@ export const devices: Device[] = [
     os: "Fire TV",
     app: "Xcloudtv",
     status: "expired",
+    playlist: "Lista Premium HD",
     activatedAt: "01/05/2025",
     expiresAt: "01/05/2026",
     lastSeen: "Há 12 dias",
@@ -75,6 +81,7 @@ export const devices: Device[] = [
     os: "WebOS",
     app: "Xcloudpro",
     status: "active",
+    playlist: "Lista Esportes 4K",
     activatedAt: "28/04/2026",
     expiresAt: "28/04/2027",
     lastSeen: "Há 3 h",
@@ -85,4 +92,13 @@ export const statusLabels: Record<DeviceStatus, string> = {
   active: "Ativo",
   expiring: "Expira em breve",
   expired: "Expirado",
+  disabled: "Desativado",
 }
+
+export const availablePlaylists = [
+  "Lista Premium HD",
+  "Lista Esportes 4K",
+  "Lista Filmes & Séries",
+  "Lista Infantil",
+  "Lista Internacional",
+]
